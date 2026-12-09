@@ -7,7 +7,7 @@
   "targets": {
     ".NETCoreApp,Version=v8.0": {},
     ".NETCoreApp,Version=v8.0/win-x86": {
-      "clientxna/2.14.0-tags-2-14-0-rc--0001": {
+      "clientxna/3.0.1-tags-3-0-1-rc-1-0001": {
         "dependencies": {
           "ClientGUI": "1.0.0",
           "ClientUpdater": "1.0.0",
@@ -15,7 +15,7 @@
           "Facepunch.Steamworks": "2.4.1",
           "Microsoft.Extensions.Hosting": "8.0.0",
           "OpenMcdf": "3.1.4",
-          "SixLabors.ImageSharp": "2.1.11",
+          "SixLabors.ImageSharp": "2.1.13",
           "System.Management": "8.0.0",
           "lzo.net": "0.0.6",
           "Rampastring.XNAUI.WindowsXNA.Reference": "0.1.0.0"
@@ -590,11 +590,11 @@
           }
         }
       },
-      "SixLabors.ImageSharp/2.1.11": {
+      "SixLabors.ImageSharp/2.1.13": {
         "runtime": {
           "lib/netcoreapp3.1/SixLabors.ImageSharp.dll": {
             "assemblyVersion": "2.0.0.0",
-            "fileVersion": "2.1.11.0"
+            "fileVersion": "2.1.13.0"
           }
         }
       },
@@ -660,8 +660,8 @@
         },
         "runtime": {
           "ClientCore.dll": {
-            "assemblyVersion": "2.14.0.0",
-            "fileVersion": "2.14.0.0"
+            "assemblyVersion": "3.0.1.0",
+            "fileVersion": "3.0.1.0"
           }
         }
       },
@@ -673,8 +673,8 @@
         },
         "runtime": {
           "ClientGUI.dll": {
-            "assemblyVersion": "2.14.0.0",
-            "fileVersion": "2.14.0.0"
+            "assemblyVersion": "3.0.1.0",
+            "fileVersion": "3.0.1.0"
           }
         }
       },
@@ -685,16 +685,16 @@
         },
         "runtime": {
           "ClientUpdater.dll": {
-            "assemblyVersion": "2.14.0.0",
-            "fileVersion": "2.14.0.0"
+            "assemblyVersion": "3.0.1.0",
+            "fileVersion": "3.0.1.0"
           }
         }
       },
       "Rampastring.Tools/1.0.0": {
         "runtime": {
           "Rampastring.Tools.dll": {
-            "assemblyVersion": "2.0.7.0",
-            "fileVersion": "2.0.7.0"
+            "assemblyVersion": "3.0.4.0",
+            "fileVersion": "3.0.4.0"
           }
         }
       },
@@ -704,7 +704,7 @@
           "FontStashSharp.XNA": "1.5.5",
           "HarfBuzzSharp": "8.3.1.2",
           "Rampastring.Tools": "1.0.0",
-          "SixLabors.ImageSharp": "2.1.11",
+          "SixLabors.ImageSharp": "2.1.13",
           "TextCopy": "6.2.1"
         },
         "runtime": {
@@ -724,7 +724,7 @@
     }
   },
   "libraries": {
-    "clientxna/2.14.0-tags-2-14-0-rc--0001": {
+    "clientxna/3.0.1-tags-3-0-1-rc-1-0001": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
@@ -1037,12 +1037,12 @@
       "path": "sharpgen.runtime.com/2.0.0-beta.9",
       "hashPath": "sharpgen.runtime.com.2.0.0-beta.9.nupkg.sha512"
     },
-    "SixLabors.ImageSharp/2.1.11": {
+    "SixLabors.ImageSharp/2.1.13": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-tUvsejgzUmEbES114yLseRxmFiYlQbH5RyaYXUQsEL7ksDo1/kW+ZL1EfD6iSUfxj7LHU8p110oFvSrRfsaWSQ==",
-      "path": "sixlabors.imagesharp/2.1.11",
-      "hashPath": "sixlabors.imagesharp.2.1.11.nupkg.sha512"
+      "sha512": "sha512-zmVHZR13XE477TBAVXE71VcMhqhiv1PbzMWIfuIDytVdBPl3KZlvYYBkqcuQSDdszVY2XHanW98VmDffoNzSSw==",
+      "path": "sixlabors.imagesharp/2.1.13",
+      "hashPath": "sixlabors.imagesharp.2.1.13.nupkg.sha512"
     },
     "StbImageSharp/2.30.15": {
       "type": "package",
