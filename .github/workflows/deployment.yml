@@ -107,6 +107,49 @@ jobs:
       - name: Run GitVersion
         uses: gittools/actions/gitversion/execute@v0.9.15
 
+      - name: Download previous update manifests
+        shell: pwsh
+        run: |
+          $channel = "${{ env.GitVersion_PreReleaseLabel }}"
+          if ($env:GITHUB_EVENT_NAME -eq 'release') {
+            if ("${{ github.event.release.prerelease }}" -eq 'true') {
+              $channel = 'pre-release'
+            } else {
+              $channel = 'live'
+            }
+          }
+
+          if ([string]::IsNullOrWhiteSpace($channel)) {
+            Write-Host 'No update mirror channel is configured for this build. Starting with a full baseline.'
+            exit 0
+          }
+
+          $manifestResults = @{}
+          foreach ($name in @('version', 'version_base')) {
+            $url = "https://downloads.cncnet.org/updates/games/ra/$channel/$name"
+            $response = Invoke-WebRequest -Uri $url -UseBasicParsing -SkipHttpErrorCheck
+            $statusCode = [int]$response.StatusCode
+
+            if ($statusCode -eq 404) {
+              Write-Host "No previous $name manifest exists for channel '$channel'."
+            } elseif ($statusCode -eq 200) {
+              $manifestResults[$name] = $response.Content
+              Write-Host "Downloaded previous $name manifest from $url"
+            } else {
+              throw "Failed to download $name from $url (HTTP $statusCode)."
+            }
+          }
+
+          if ($manifestResults.Count -eq 0) {
+            Write-Host "No previous manifests exist for channel '$channel'. Starting with a full baseline."
+          } elseif ($manifestResults.Count -ne 2) {
+            throw "Channel '$channel' has only one of the required manifests (version and version_base). Refusing to build against an inconsistent update history."
+          } else {
+            $encoding = [System.Text.UTF8Encoding]::new($false)
+            [System.IO.File]::WriteAllText('./package/version', $manifestResults['version'], $encoding)
+            [System.IO.File]::WriteAllText('./package/version_base', $manifestResults['version_base'], $encoding)
+          }
+
       # Update versionconfig.ini with gitversion version info
       - name: Update versionconfig.ini
         # replace the second line in the file with the proper version number (X.Y.Z-dev.N)
