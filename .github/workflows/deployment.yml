@@ -107,7 +107,7 @@ jobs:
       - name: Run GitVersion
         uses: gittools/actions/gitversion/execute@v0.9.15
 
-      - name: Download previous version baseline
+      - name: Download previous update manifests
         shell: pwsh
         run: |
           $channel = "${{ env.GitVersion_PreReleaseLabel }}"
@@ -124,17 +124,30 @@ jobs:
             exit 0
           }
 
-          $url = "https://downloads.cncnet.org/updates/games/ra/$channel/version_base"
-          try {
-            Invoke-WebRequest -Uri $url -OutFile './package/version_base' -UseBasicParsing
-            Write-Host "Downloaded previous version baseline from $url"
-          } catch {
-            $statusCode = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
+          $manifestResults = @{}
+          foreach ($name in @('version', 'version_base')) {
+            $url = "https://downloads.cncnet.org/updates/games/ra/$channel/$name"
+            $response = Invoke-WebRequest -Uri $url -UseBasicParsing -SkipHttpErrorCheck
+            $statusCode = [int]$response.StatusCode
+
             if ($statusCode -eq 404) {
-              Write-Host 'No previous version baseline exists for this channel. Starting with a full baseline.'
+              Write-Host "No previous $name manifest exists for channel '$channel'."
+            } elseif ($statusCode -eq 200) {
+              $manifestResults[$name] = $response.Content
+              Write-Host "Downloaded previous $name manifest from $url"
             } else {
-              throw
+              throw "Failed to download $name from $url (HTTP $statusCode)."
             }
+          }
+
+          if ($manifestResults.Count -eq 0) {
+            Write-Host "No previous manifests exist for channel '$channel'. Starting with a full baseline."
+          } elseif ($manifestResults.Count -ne 2) {
+            throw "Channel '$channel' has only one of the required manifests (version and version_base). Refusing to build against an inconsistent update history."
+          } else {
+            $encoding = [System.Text.UTF8Encoding]::new($false)
+            [System.IO.File]::WriteAllText('./package/version', $manifestResults['version'], $encoding)
+            [System.IO.File]::WriteAllText('./package/version_base', $manifestResults['version_base'], $encoding)
           }
 
       # Update versionconfig.ini with gitversion version info
