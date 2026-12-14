@@ -107,6 +107,36 @@ jobs:
       - name: Run GitVersion
         uses: gittools/actions/gitversion/execute@v0.9.15
 
+      - name: Download previous version baseline
+        shell: pwsh
+        run: |
+          $channel = "${{ env.GitVersion_PreReleaseLabel }}"
+          if ($env:GITHUB_EVENT_NAME -eq 'release') {
+            if ("${{ github.event.release.prerelease }}" -eq 'true') {
+              $channel = 'pre-release'
+            } else {
+              $channel = 'live'
+            }
+          }
+
+          if ([string]::IsNullOrWhiteSpace($channel)) {
+            Write-Host 'No update mirror channel is configured for this build. Starting with a full baseline.'
+            exit 0
+          }
+
+          $url = "https://downloads.cncnet.org/updates/games/ra/$channel/version_base"
+          try {
+            Invoke-WebRequest -Uri $url -OutFile './package/version_base' -UseBasicParsing
+            Write-Host "Downloaded previous version baseline from $url"
+          } catch {
+            $statusCode = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
+            if ($statusCode -eq 404) {
+              Write-Host 'No previous version baseline exists for this channel. Starting with a full baseline.'
+            } else {
+              throw
+            }
+          }
+
       # Update versionconfig.ini with gitversion version info
       - name: Update versionconfig.ini
         # replace the second line in the file with the proper version number (X.Y.Z-dev.N)
