@@ -163,15 +163,21 @@ jobs:
             $normalizedLines = [System.Collections.Generic.List[string]]::new()
             $sectionStarted = $false
             $discardedPreambleLines = 0
+            $removedBomCharacters = 0
             $hasDta = $false
             $hasFileVersions = $false
 
             foreach ($line in $lines) {
-              $line = $line.TrimStart([char]0xFEFF)
+              $lineWithoutBom = $line.Replace([string][char]0xFEFF, '')
+              $removedBomCharacters += $line.Length - $lineWithoutBom.Length
+              $line = $lineWithoutBom
               $trimmed = $line.Trim()
 
               if (-not $sectionStarted) {
                 if ($trimmed.StartsWith('[') -and $trimmed.Contains(']')) {
+                  if (-not $trimmed.StartsWith('[DTA]')) {
+                    throw "Downloaded manifest '$Name' must start with [DTA]; found '$trimmed'."
+                  }
                   $sectionStarted = $true
                   Write-Host "First INI section in '$Name': $trimmed"
                 } elseif ($trimmed.Length -eq 0 -or $trimmed.StartsWith(';')) {
@@ -194,6 +200,10 @@ jobs:
 
             if (-not $sectionStarted -or -not $hasDta -or -not $hasFileVersions) {
               throw "Downloaded manifest '$Name' is missing required [DTA] or [FileVersions] sections."
+            }
+
+            if ($removedBomCharacters -gt 0) {
+              Write-Host "Removed $removedBomCharacters BOM character(s) from '$Name'."
             }
 
             if ($discardedPreambleLines -gt 0) {
