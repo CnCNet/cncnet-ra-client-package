@@ -142,9 +142,14 @@ jobs:
 
           if ($manifestResults.Count -eq 0) {
             Write-Host "No previous manifests exist for channel '$channel'. Starting with a full baseline."
+          } elseif ($manifestResults.Count -eq 1 -and $manifestResults.ContainsKey('version')) {
+            Write-Host "Channel '$channel' has a legacy full version manifest. Using it to bootstrap version_base."
+            $manifestResults['version_base'] = $manifestResults['version']
           } elseif ($manifestResults.Count -ne 2) {
-            throw "Channel '$channel' has only one of the required manifests (version and version_base). Refusing to build against an inconsistent update history."
-          } else {
+            throw "Channel '$channel' has an incomplete update history (version and version_base). Refusing to build against an inconsistent update history."
+          }
+
+          if ($manifestResults.Count -eq 2) {
             $encoding = [System.Text.UTF8Encoding]::new($false)
             [System.IO.File]::WriteAllText('./package/version', $manifestResults['version'], $encoding)
             [System.IO.File]::WriteAllText('./package/version_base', $manifestResults['version_base'], $encoding)
