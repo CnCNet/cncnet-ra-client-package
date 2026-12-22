@@ -149,7 +149,65 @@ jobs:
             throw "Channel '$channel' has an incomplete update history (version and version_base). Refusing to build against an inconsistent update history."
           }
 
+          function Normalize-VersionManifest {
+            param(
+              [string]$Content,
+              [string]$Name
+            )
+
+            if ([string]::IsNullOrWhiteSpace($Content)) {
+              throw "Downloaded manifest '$Name' is empty."
+            }
+
+            $lines = [System.Text.RegularExpressions.Regex]::Split($Content, "\r\n|\n|\r")
+            $normalizedLines = [System.Collections.Generic.List[string]]::new()
+            $sectionStarted = $false
+            $discardedPreambleLines = 0
+            $hasDta = $false
+            $hasFileVersions = $false
+
+            foreach ($line in $lines) {
+              $line = $line.TrimStart([char]0xFEFF)
+              $trimmed = $line.Trim()
+
+              if (-not $sectionStarted) {
+                if ($trimmed.StartsWith('[') -and $trimmed.Contains(']')) {
+                  $sectionStarted = $true
+                  Write-Host "First INI section in '$Name': $trimmed"
+                } elseif ($trimmed.Length -eq 0 -or $trimmed.StartsWith(';')) {
+                  $normalizedLines.Add($line)
+                  continue
+                } else {
+                  $discardedPreambleLines++
+                  continue
+                }
+              }
+
+              if ($trimmed.StartsWith('[DTA]')) {
+                $hasDta = $true
+              } elseif ($trimmed.StartsWith('[FileVersions]')) {
+                $hasFileVersions = $true
+              }
+
+              $normalizedLines.Add($line)
+            }
+
+            if (-not $sectionStarted -or -not $hasDta -or -not $hasFileVersions) {
+              throw "Downloaded manifest '$Name' is missing required [DTA] or [FileVersions] sections."
+            }
+
+            if ($discardedPreambleLines -gt 0) {
+              Write-Host "Ignored $discardedPreambleLines non-INI line(s) before the first section in '$Name'."
+            }
+
+            return [string]::Join([Environment]::NewLine, $normalizedLines) + [Environment]::NewLine
+          }
+
           if ($manifestResults.Count -eq 2) {
+            foreach ($name in @('version', 'version_base')) {
+              $manifestResults[$name] = Normalize-VersionManifest -Content $manifestResults[$name] -Name $name
+            }
+
             $encoding = [System.Text.UTF8Encoding]::new($false)
             [System.IO.File]::WriteAllText('./package/version', $manifestResults['version'], $encoding)
             [System.IO.File]::WriteAllText('./package/version_base', $manifestResults['version_base'], $encoding)
